@@ -1,0 +1,37 @@
+plugins {
+    id("net.fabricmc.fabric-loom") version "1.20.2"
+    kotlin("jvm") version "2.5.0"
+}
+
+group = "io.github.cclvi256"
+version = "0.1.0"
+
+repositories {
+    mavenCentral()
+}
+
+loom {
+    serverOnlyMinecraftJar()
+}
+
+dependencies {
+    minecraft("com.mojang:minecraft:26.3")
+    implementation("net.fabricmc:fabric-loader:0.20.1")
+    implementation("net.fabricmc.fabric-api:fabric-api:0.169.4+26.3")
+    implementation("net.fabricmc:fabric-language-kotlin:1.14.4+kotlin.2.5.0")
+    testImplementation(kotlin("test-junit5"))
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+kotlin {
+    jvmToolchain(25)
+}
+
+tasks.test {
+    useJUnitPlatform()
+}
+
+tasks.processResources {
+    inputs.property("version", project.version)
+    filesMatching("fabric.mod.json") { expand("version" to project.version) }
+}
