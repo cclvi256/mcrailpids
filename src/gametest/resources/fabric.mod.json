@@ -4,6 +4,6 @@
   "version": "1.0.0",
   "mixins": ["mcrailpids-test.mixins.json"],
   "entrypoints": {
-    "fabric-gametest": ["io.github.cclvi256.mcrailpids.CrossingTest"]
+    "fabric-gametest": ["cc.cclvi.mcrailpids.CrossingTest"]
   }
 }

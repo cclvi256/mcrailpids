@@ -3,7 +3,7 @@ plugins {
     kotlin("jvm") version "2.5.0"
 }
 
-group = "io.github.cclvi256"
+group = "cc.cclvi"
 version = "0.1.0"
 
 repositories {

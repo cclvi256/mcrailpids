@@ -8,7 +8,7 @@
   "mixins": ["mcrailpids.mixins.json"],
   "entrypoints": {
     "main": [
-      { "adapter": "kotlin", "value": "io.github.cclvi256.mcrailpids.RailPids" }
+      { "adapter": "kotlin", "value": "cc.cclvi.mcrailpids.RailPids" }
     ]
   },
   "depends": {
