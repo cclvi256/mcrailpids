@@ -5,6 +5,7 @@
   "name": "MCRailPIDS",
   "license": "GPL-3.0-only",
   "environment": "server",
+  "mixins": ["mcrailpids.mixins.json"],
   "entrypoints": {
     "main": [
       { "adapter": "kotlin", "value": "io.github.cclvi256.mcrailpids.RailPids" }
