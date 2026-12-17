@@ -63,7 +63,20 @@ private fun Context.edit(position: Position, remove: Boolean) {
 }
 
 internal fun registerCommands(dispatcher: CommandDispatcher<CommandSourceStack>) {
-    val root = literal("pids")
+    val root = literal("pids").executes { ctx ->
+        ctx.execute { reply(Riders.snapshot(source.playerOrException)?.recap() ?: "No active journey") }
+    }
+    root.then(literal("route").executes { ctx ->
+        ctx.execute { reply(Riders.snapshot(source.playerOrException)?.routeText() ?: "No active journey") }
+    })
+    for (mode in listOf("off", "on")) {
+        root.then(literal(mode).executes { ctx ->
+            ctx.execute {
+                Riders.automatic(source.playerOrException, mode == "on")
+                reply("Automatic announcements $mode")
+            }
+        })
+    }
     val builder = hasPermission<CommandSourceStack>(LEVEL_GAMEMASTERS)
     root.then(literal("mark").requires(builder)
         .then(argument("station", string())

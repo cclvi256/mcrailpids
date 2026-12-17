@@ -3,6 +3,8 @@ package io.github.cclvi256.mcrailpids
 import net.fabricmc.api.ModInitializer
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents
 import net.minecraft.core.BlockPos
 import net.minecraft.server.MinecraftServer
 import net.minecraft.world.level.storage.LevelResource
@@ -28,7 +30,12 @@ object RailPids : ModInitializer {
                 logger.error("PIDS disabled until a successful /pids reload", e)
             }
         }
-        ServerLifecycleEvents.SERVER_STOPPED.register { active = null }
+        ServerTickEvents.END_SERVER_TICK.register { Riders.prune() }
+        ServerPlayConnectionEvents.DISCONNECT.register { handler, _ -> Riders.leave(handler.player) }
+        ServerLifecycleEvents.SERVER_STOPPED.register {
+            Riders.stop()
+            active = null
+        }
     }
 
     internal fun reload(server: MinecraftServer) {
@@ -36,7 +43,9 @@ object RailPids : ModInitializer {
         if (current == null) {
             active = Registry(server.getWorldPath(LevelResource.ROOT).resolve("mcrailpids"))
         } else {
+            val previous = current.network
             current.reload()
+            if (previous != current.network) Riders.clear()
         }
     }
 
@@ -44,6 +53,9 @@ object RailPids : ModInitializer {
     fun crossed(rider: ServerPlayer, cart: AbstractMinecart, pos: BlockPos) {
         if (trace) logger.info("tick={} cart={} rail={} {}", cart.tickCount, cart.id,
             rider.level().dimension().identifier(), pos)
+        val registry = active
+        val marker = registry?.get(rider.level().position(pos))
+        if (marker != null) Riders.cross(rider, cart, registry.network, marker.key)
         railObservers.forEach { it(rider, cart, pos) }
     }
 }

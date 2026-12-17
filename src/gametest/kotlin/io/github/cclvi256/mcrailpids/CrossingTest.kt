@@ -47,16 +47,32 @@ class CrossingTest {
         command("reload")
         command("check")
         check(output.messages.count { it.startsWith("Unmarked") } == 34)
-        check(rider.startRiding(cart))
+        check(rider.startRiding(cart, true, false))
         val seen = mutableListOf<BlockPos>()
+        val snapshots = mutableListOf<Snapshot>()
         val record = { player: ServerPlayer, vehicle: AbstractMinecart, pos: BlockPos ->
-            if (vehicle === cart && player === rider) seen += pos
+            if (vehicle === cart && player === rider) {
+                seen += pos
+                Riders.snapshot(rider)?.let { if (snapshots.lastOrNull() !== it) snapshots += it }
+            }
         }
         RailPids.railObservers.add(record)
         helper.runAtTickTime(5) { cart.setDeltaMovement(0.4, 0.0, 0.0) }
         helper.runAtTickTime(21) {
             RailPids.railObservers.remove(record)
             if (seen.take(5) != track.drop(1).take(5).map(helper::absolutePos)) helper.fail("Observed rails $seen")
+            check(snapshots.map { it.actionBar() } == listOf(
+                "7 · Next Zombified Piglin Farm", "Zombified Piglin Farm · P4"
+            ))
+            dispatcher.execute("pids", ordinary)
+            check(output.messages.last().contains("Next Central Railway Station"))
+            dispatcher.execute("pids route", ordinary)
+            check(output.messages.last().startsWith("Central Railway Station"))
+            dispatcher.execute("pids off", ordinary)
+            dispatcher.execute("pids on", ordinary)
+            rider.stopRiding()
+            check(rider.startRiding(cart, true, false))
+            check(Riders.snapshot(rider) == null)
             for (index in listOf(1, 4)) {
                 val pos = helper.absolutePos(track[index])
                 val target = "minecraft:overworld ${pos.x} ${pos.y} ${pos.z}"

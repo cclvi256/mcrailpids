@@ -2,6 +2,6 @@
   "required": true,
   "package": "io.github.cclvi256.mcrailpids.mixin",
   "compatibilityLevel": "JAVA_25",
-  "mixins": ["MinecartMixin"],
+  "mixins": ["MinecartMixin", "ServerPlayerMixin"],
   "injectors": { "defaultRequire": 1 }
 }
