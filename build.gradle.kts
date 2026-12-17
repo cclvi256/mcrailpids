@@ -44,3 +44,7 @@ fabricApi {
         eula = false
     }
 }
+
+loom.runs.named("gameTest") {
+    property("mcrailpids.fastCarts", providers.gradleProperty("fastCarts").getOrElse("false"))
+}

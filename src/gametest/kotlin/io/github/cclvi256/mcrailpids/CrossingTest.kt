@@ -10,15 +10,19 @@ import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.entity.EntityTypes
 import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart
 import net.minecraft.world.level.block.Blocks
+import net.minecraft.world.level.gamerules.GameRules
 
 class CrossingTest {
-    @GameTest(maxTicks = 40)
+    @GameTest(maxTicks = 100)
     fun occupiedCart(helper: GameTestHelper) {
         val track = (0..6).map { BlockPos(it, 1, 2) }
         for (pos in track) {
             helper.setBlock(pos.below(), Blocks.STONE)
             helper.setBlock(pos, Blocks.RAIL)
         }
+        val fast = java.lang.Boolean.getBoolean("mcrailpids.fastCarts")
+        check(AbstractMinecart.useExperimentalMovement(helper.level) == fast)
+        if (fast) helper.level.gameRules.set(GameRules.MAX_MINECART_SPEED, 80, helper.level.server)
         val cart = helper.spawn(EntityTypes.MINECART, 0.5f, 1.1f, 2.5f)
         val rider = helper.makeMockServerPlayerInLevel()
         val output = object : CommandSource {
@@ -49,17 +53,22 @@ class CrossingTest {
         check(output.messages.count { it.startsWith("Unmarked") } == 34)
         check(rider.startRiding(cart, true, false))
         val seen = mutableListOf<BlockPos>()
+        val ticks = mutableListOf<Int>()
         val snapshots = mutableListOf<Snapshot>()
         val record = { player: ServerPlayer, vehicle: AbstractMinecart, pos: BlockPos ->
             if (vehicle === cart && player === rider) {
+                ticks += vehicle.tickCount
                 seen += pos
                 Riders.snapshot(rider)?.let { if (snapshots.lastOrNull() !== it) snapshots += it }
             }
         }
         RailPids.railObservers.add(record)
-        helper.runAtTickTime(5) { cart.setDeltaMovement(0.4, 0.0, 0.0) }
-        helper.runAtTickTime(21) {
-            RailPids.railObservers.remove(record)
+        helper.runAtTickTime(5) {
+            check(seen.isEmpty() && Riders.snapshot(rider) == null)
+            cart.setDeltaMovement(if (fast) 3.0 else 0.4, 0.0, 0.0)
+        }
+        helper.runAtTickTime(if (fast) 7 else 21) {
+            if (fast) check(ticks.toSet().size < ticks.size) { "Expected multiple entries per tick: $ticks" }
             if (seen.take(5) != track.drop(1).take(5).map(helper::absolutePos)) helper.fail("Observed rails $seen")
             check(snapshots.map { it.actionBar() } == listOf(
                 "7 · Next Zombified Piglin Farm", "Zombified Piglin Farm · P4"
@@ -73,6 +82,29 @@ class CrossingTest {
             rider.stopRiding()
             check(rider.startRiding(cart, true, false))
             check(Riders.snapshot(rider) == null)
+            // Push backwards across A4 then D3. The pilot treats D as one-way.
+            val start = helper.absolutePos(track[5])
+            cart.snapTo(start.x + 0.5, start.y + 0.1, start.z + 0.5)
+            cart.setDeltaMovement(-0.4, 0.0, 0.0)
+            snapshots.clear()
+        }
+        helper.runAtTickTime(if (fast) 20 else 38) {
+            check(snapshots.single().screen == Screen.DEPARTURE)
+            check(seen.last() == helper.absolutePos(track.first())) { "Reverse path: $seen" }
+            seen.clear()
+            cart.setDeltaMovement(0.4, 0.0, 0.0)
+        }
+        helper.runAtTickTime(if (fast) 26 else 44) {
+            check(helper.absolutePos(track[1]) in seen) { "Rebound path: $seen" }
+            check(snapshots.size == 1) { "Duplicate departure after rebound" }
+            RailPids.railObservers.remove(record)
+            rider.stopRiding()
+            val replacement = helper.makeMockServerPlayerInLevel()
+            check(replacement.startRiding(cart, true, false))
+            check(Riders.snapshot(replacement) == null)
+            replacement.stopRiding()
+            cart.discard()
+            rider.snapTo(helper.absolutePos(track.last()), 0f, 0f)
             for (index in listOf(1, 4)) {
                 val pos = helper.absolutePos(track[index])
                 val target = "minecraft:overworld ${pos.x} ${pos.y} ${pos.z}"
@@ -84,6 +116,33 @@ class CrossingTest {
                 check(output.messages.last().contains("Active"))
                 command("unmark $target")
             }
+            testBend(helper, replacement, track)
+        }
+    }
+
+    private fun testBend(helper: GameTestHelper, rider: ServerPlayer, oldTrack: List<BlockPos>) {
+        oldTrack.forEach { helper.setBlock(it, Blocks.AIR) }
+        val parallel = (0..5).map { BlockPos(it, 1, 0) }
+        val path = listOf(
+            BlockPos(0, 1, 1), BlockPos(1, 1, 1), BlockPos(2, 1, 1),
+            BlockPos(2, 1, 2), BlockPos(2, 1, 3), BlockPos(2, 2, 4), BlockPos(2, 2, 5)
+        )
+        for (pos in path + parallel) {
+            helper.setBlock(pos.below(), Blocks.STONE)
+            helper.setBlock(pos, Blocks.RAIL)
+        }
+        val cart = helper.spawn(EntityTypes.MINECART, 0.5f, 1.1f, 1.5f)
+        check(rider.startRiding(cart, true, false))
+        val seen = mutableListOf<BlockPos>()
+        val record = { _: ServerPlayer, vehicle: AbstractMinecart, pos: BlockPos ->
+            if (vehicle === cart) seen += pos
+        }
+        RailPids.railObservers.add(record)
+        cart.setDeltaMovement(0.4, 0.0, 0.0)
+        helper.runAfterDelay(40) {
+            RailPids.railObservers.remove(record)
+            val expected = path.drop(1).map(helper::absolutePos)
+            if (seen.take(expected.size) != expected) helper.fail("Expected $expected but crossed $seen")
             helper.succeed()
         }
     }
