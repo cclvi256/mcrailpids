@@ -54,6 +54,7 @@ class CrossingTest {
         check(rider.startRiding(cart, true, false))
         val seen = mutableListOf<BlockPos>()
         val ticks = mutableListOf<Int>()
+        val packets = mutableListOf<Display>()
         val snapshots = mutableListOf<Snapshot>()
         val record = { player: ServerPlayer, vehicle: AbstractMinecart, pos: BlockPos ->
             if (vehicle === cart && player === rider) {
@@ -77,9 +78,22 @@ class CrossingTest {
             check(output.messages.last().contains("Next Central Railway Station"))
             dispatcher.execute("pids route", ordinary)
             check(output.messages.last().startsWith("Central Railway Station"))
+            // Negotiate during a ride, using a recording sender for the mock connection.
+            val companion = Delivery.connect(rider.connection) { packets.add(it) }
+            check(companion.prefer(Mode.CONTINUOUS))
+            Riders.refresh(rider)
+            val arrival = Display.Show(snapshots.last().panelOrNull()!!)
+            check(packets == listOf(Display.Request, arrival))
             dispatcher.execute("pids off", ordinary)
+            check(packets.removeLast() == Display.Clear)
+            check(companion.prefer(Mode.BRIEF))
+            Riders.refresh(rider)
+            check(packets.size == 2)
             dispatcher.execute("pids on", ordinary)
+            check(packets.last() == arrival && packets.size == 3)
             rider.stopRiding()
+            check(packets.last() == Display.Clear)
+            packets.clear()
             check(rider.startRiding(cart, true, false))
             check(Riders.snapshot(rider) == null)
             // Push backwards across A4 then D3. The pilot treats D as one-way.
@@ -98,10 +112,13 @@ class CrossingTest {
             check(helper.absolutePos(track[1]) in seen) { "Rebound path: $seen" }
             check(snapshots.size == 1) { "Duplicate departure after rebound" }
             RailPids.railObservers.remove(record)
+            check(packets.single() == Display.Show(snapshots.single().panelOrNull()!!))
             rider.stopRiding()
+            check(packets.last() == Display.Clear)
+            Delivery.disconnect(rider.connection)
             val replacement = helper.makeMockServerPlayerInLevel()
             check(replacement.startRiding(cart, true, false))
-            check(Riders.snapshot(replacement) == null)
+            check(Riders.snapshot(replacement) == null && Delivery[replacement.connection] == null)
             replacement.stopRiding()
             cart.discard()
             rider.snapTo(helper.absolutePos(track.last()), 0f, 0f)
