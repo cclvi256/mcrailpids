@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="360" viewBox="0 0 1920 360"
+     font-family="Noto Sans, sans-serif" fill="#142237" text-anchor="middle" role="img" aria-labelledby="title desc">
+  <title id="title">Line 7 to Fortress Portal · arriving at Zombified Piglin Farm</title>
+  <desc id="desc">Platform 4. The next station is Central Railway Station.</desc>
+  <rect width="1920" height="360" fill="white"/>
+  <rect width="1920" height="88" fill="#142237"/>
+  <rect width="540" height="88" fill="#5EB6E4"/>
+  <path d="M540 88V360" stroke="#D3DAE3" stroke-width="3"/>
+  <g font-size="43" font-weight="700">
+    <text x="270" y="59">Line 7</text>
+    <text x="1230" y="59" fill="white">Terminus: Fortress Portal</text>
+  </g>
+  <g text-anchor="start">
+    <text x="36" y="140" font-size="30" fill="#536378">Arrived at</text>
+    <text x="36" y="202" font-size="54" font-weight="700">Zombified<tspan x="36" dy="60">Piglin Farm</tspan></text>
+    <text x="36" y="319" font-size="34" font-weight="600">Platform 4</text>
+  </g>
+  <text x="1230" y="189" font-size="36" fill="#536378">Next Station</text>
+  <text x="1230" y="275" font-size="68" font-weight="700">Central Railway Station</text>
+</svg>
