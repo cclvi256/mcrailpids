@@ -14,14 +14,14 @@ import kotlin.math.pow
 import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
-private const val NAVY = 0x142237
-private const val WHITE = 0xffffff
-private const val MUTED = 0x536378
-private const val GREY = 0xa0aab6
-private const val GOLD = 0xffc329
+internal const val NAVY = 0x142237
+internal const val WHITE = 0xffffff
+internal const val MUTED = 0x536378
+internal const val GREY = 0xa0aab6
+internal const val GOLD = 0xffc329
 private fun opaque(rgb: Int) = rgb or (0xff shl 24)
 
-private fun contrast(rgb: Int): Int {
+internal fun contrast(rgb: Int): Int {
     fun linear(channel: Int): Double {
         val c = (channel and 255) / 255.0
         return if (c <= 0.04045) c / 12.92 else ((c + 0.055) / 1.055).pow(2.4)

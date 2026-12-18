@@ -4,7 +4,11 @@ import cc.cclvi.mcrailpids.Display
 import cc.cclvi.mcrailpids.Mode
 import cc.cclvi.mcrailpids.Preference
 import cc.cclvi.mcrailpids.registerProtocol
+import com.mojang.brigadier.builder.LiteralArgumentBuilder
 import net.fabricmc.api.ClientModInitializer
+import net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents
+import net.minecraft.client.Minecraft
+import net.minecraft.client.multiplayer.ClientSuggestionProvider
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLevelEvents
@@ -22,10 +26,13 @@ import java.io.IOException
 import java.util.Properties
 import kotlin.io.path.*
 
+internal enum class Style { MODERN, VANILLA }
+
 object CompanionMod : ClientModInitializer {
     private val config = FabricLoader.getInstance().configDir.resolve("mcrailpids-client.properties")
     private val logger = LoggerFactory.getLogger("mcrailpids_client")
     private val state = DisplayState()
+    private var style = Style.MODERN
     private var reducedMotion = false
     private var requestedBy: ClientPacketListener? = null
     private var sent: Mode? = null
@@ -33,6 +40,18 @@ object CompanionMod : ClientModInitializer {
     override fun onInitializeClient() {
         readSettings()
         registerProtocol()
+        // A Fabric client root named "pids" would swallow unknown arguments
+        // such as "route". Only consume exact local style commands.
+        ClientSendMessageEvents.ALLOW_COMMAND.register { command ->
+            val selected = Style.entries.find { command == "pids style ${it.name.lowercase()}" }
+                ?: return@register true
+            style = selected
+            saveSettings()
+            val client = Minecraft.getInstance()
+            refreshImage(client)
+            client.player?.sendSystemMessage(Component.literal("PIDS style: ${style.name.lowercase()}"))
+            false
+        }
         ClientPlayNetworking.registerGlobalReceiver(Display.TYPE) { message, context ->
             val connection = context.player().connection
             if (context.client().connection !== connection) return@registerGlobalReceiver
@@ -48,6 +67,8 @@ object CompanionMod : ClientModInitializer {
         }
         // A request can arrive before Fabric advertises the return channel.
         ClientTickEvents.END_CLIENT_TICK.register { client ->
+            addStyleSuggestions(client)
+            refreshImage(client)
             if (requestedBy != null && client.connection === requestedBy && sent != state.mode &&
                 ClientPlayNetworking.canSend(Preference.TYPE)) {
                 ClientPlayNetworking.send(Preference(state.mode))
@@ -59,13 +80,22 @@ object CompanionMod : ClientModInitializer {
                 requestedBy = null
                 sent = null
                 state.clear()
+                ModernHud.clear()
             }
         }
-        ClientLevelEvents.AFTER_CLIENT_LEVEL_CHANGE.register { _, _ -> state.clear() }
+        ClientLevelEvents.AFTER_CLIENT_LEVEL_CHANGE.register { _, _ ->
+            state.clear()
+            ModernHud.clear()
+        }
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
             Identifier.fromNamespaceAndPath("mcrailpids", "panel")) { graphics, _ ->
             val now = System.nanoTime()
-            state.visible(now)?.let { PassengerHud.draw(graphics, it, if (reducedMotion) null else now) }
+            val panel = state.visible(now) ?: return@attachElementBefore
+            val time = if (reducedMotion) null else now
+            when (style) {
+                Style.MODERN -> ModernHud.draw(graphics, panel, time)
+                Style.VANILLA -> PassengerHud.draw(graphics, panel, time)
+            }
         }
         ClientCommandRegistrationCallback.EVENT.register { dispatcher, _ ->
             val root = literal("pidsclient")
@@ -89,11 +119,26 @@ object CompanionMod : ClientModInitializer {
         }
     }
 
+    private fun refreshImage(client: Minecraft) {
+        ModernHud.update(client, if (style == Style.MODERN) state.visible(System.nanoTime()) else null)
+    }
+
+    // The suggestion tree is replaced when the server resends commands.
+    private fun addStyleSuggestions(client: Minecraft) {
+        val commands = client.connection?.commands ?: return
+        if (commands.root.getChild("pids")?.getChild("style") != null) return
+        fun node(name: String) = LiteralArgumentBuilder.literal<ClientSuggestionProvider>(name)
+        val options = node("style")
+        Style.entries.forEach { options.then(node(it.name.lowercase()).executes { 1 }) }
+        commands.register(node("pids").then(options))
+    }
+
     private fun readSettings() {
         if (!config.exists()) return
         try {
             val settings = Properties()
             config.reader().use { settings.load(it) }
+            style = Style.entries.find { it.name == settings.getProperty("style") } ?: Style.MODERN
             state.mode = Mode.entries.find { it.name == settings.getProperty("mode") } ?: Mode.CONTINUOUS
             reducedMotion = settings.getProperty("reducedMotion").toBoolean()
         } catch (e: Exception) {
@@ -103,6 +148,7 @@ object CompanionMod : ClientModInitializer {
 
     private fun saveSettings() {
         val settings = Properties()
+        settings.setProperty("style", style.name)
         settings.setProperty("mode", state.mode.name)
         settings.setProperty("reducedMotion", reducedMotion.toString())
         try {

@@ -41,11 +41,20 @@ the display with the rest of the HUD.
 
 | Client command | Effect |
 | --- | --- |
+| `/pids style modern` | Draw a smooth PNG panel with a sans-serif font (default). |
+| `/pids style vanilla` | Draw with Minecraft's active font and pixel graphics. |
 | `/pidsclient continuous` | Keep the latest panel visible while riding (default). |
 | `/pidsclient brief` | Hide each panel after five seconds. |
 | `/pidsclient off` | Suppress automatic panels and action-bar fallback after negotiation. |
 | `/pidsclient static` | Freeze the arrows. |
 | `/pidsclient animated` | Resume arrow motion (default). |
+
+Switch styles while riding to redraw the current panel without restarting
+its timer. The modern renderer generates a PNG locally from the current
+station data and reuses it while the arrows move. It uses Java's system
+sans-serif font, so the exact typeface can vary across computers. No extra
+rendering mod is required. Very small windows and image rendering failures
+fall back to the vanilla layout.
 
 The companion saves settings in `config/mcrailpids-client.properties`.
 The server mute `/pids off` overrides all client modes. Use `/pids on` to
