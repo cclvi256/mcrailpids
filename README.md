@@ -1,6 +1,6 @@
 # MCRailPIDS
 
-Private passenger information for existing minecart railways. Stage 1 runs on a
+Private passenger information for existing minecart railways. The server mod runs on a
 Minecraft Java 26.3 dedicated Fabric server. Players can use an unmodified
 client. The mod observes occupied carts and leaves switches, power and speed alone.
 
@@ -26,6 +26,31 @@ Each line may specify either `"colour": "#5EB6E4"` or `"color": "#5EB6E4"`.
 Use six hexadecimal digits. Omission selects a neutral default. Using both
 keys on one line or supplying a malformed value rejects the reload.
 
+## Optional passenger display
+
+Install `client/build/libs/mcrailpids-client-0.1.0.jar` in the client's
+`mods/` directory with the same Minecraft, Loader, Fabric API and Fabric
+Language Kotlin versions. Use only the server JAR on the dedicated server.
+Without a compatible companion the server keeps using the private action
+bar. The companion stays idle on servers without a matching channel.
+
+A compatible rider sees a panel at the top of the HUD. Three gold arrows
+point toward the next stop. They indicate direction only. At arrival the
+panel shows the platform and following station or **Terminus**. F1 hides
+the display with the rest of the HUD.
+
+| Client command | Effect |
+| --- | --- |
+| `/pidsclient continuous` | Keep the latest panel visible while riding (default). |
+| `/pidsclient brief` | Hide each panel after five seconds. |
+| `/pidsclient off` | Suppress automatic panels and action-bar fallback after negotiation. |
+| `/pidsclient static` | Freeze the arrows. |
+| `/pidsclient animated` | Resume arrow motion (default). |
+
+The companion saves settings in `config/mcrailpids-client.properties`.
+The server mute `/pids off` overrides all client modes. Use `/pids on` to
+lift it. Manual recaps remain available in every mode.
+
 ## Mark a pilot journey
 
 Builders need the vanilla game master permission level (2). Look at an
@@ -42,7 +67,7 @@ the relevant points in the direction of travel.
    `/pids mark zombified_piglin_farm 4 a`.
 3. Run `/pids check`. With only these two assignments, 34 keys should
    still be unmarked. Waiting on the brakes should be silent.
-4. Ride from either starting track. Expect **7 · Next Zombified Piglin Farm**
+4. With a vanilla client, ride from either starting track. Expect **7 · Next Zombified Piglin Farm**
    and then **Zombified Piglin Farm · P4** above the hotbar. Check that nearby
    players see neither message. At the farm, `/pids` should name Central
    Railway Station next. Check readability at large GUI scales.
@@ -92,3 +117,12 @@ The second run enables the minecart improvements experiment in the test world
 and checks multiple rail entries in one tick. The test-only mixin is excluded
 from the mod JAR. The server tests exercise synthetic tracks. The two starting
 tracks, button behavior and client display still need a Line 7 playtest.
+
+To run the graphical test with a display, use
+`mise exec -- ./gradlew :client:runClientGameTest -PclientTests`.
+It sends fixed panels from a test world to the companion. For live
+acceptance, ride D3 → A4 with vanilla and companion riders in separate
+carts. Check that the panel replaces the automatic bar for the companion
+only, shows Central Railway Station next at A4 and clears on dismount.
+Mark farm D4 and check that Central becomes the highlighted stop. Repeat
+with a large GUI scale, then check a turnaround, reconnect and reload.
