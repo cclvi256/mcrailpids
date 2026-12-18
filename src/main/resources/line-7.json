@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "stations": {
+    "iron_town": "Iron Town",
+    "paper_factory": "Paper Factory",
+    "redstone_hi_tech_park": "Redstone Hi-Tech Park",
+    "zombified_piglin_farm": "Zombified Piglin Farm",
+    "central_railway_station": "Central Railway Station",
+    "diamond_plain": "Diamond Plain",
+    "explosive_temple": "Explosive Temple",
+    "cherry_island": "Cherry Island",
+    "mansion": "Mansion",
+    "fortress_portal": "Fortress Portal"
+  },
+  "lines": {
+    "7": {
+      "short": "7",
+      "name": "Line 7",
+      "stops": [
+        ["iron_town", "1", "2"],
+        ["paper_factory", "1", "2"],
+        ["redstone_hi_tech_park", "3", "2"],
+        ["zombified_piglin_farm", "4", "1"],
+        ["central_railway_station", "7", "2"],
+        ["diamond_plain", "1", "2"],
+        ["explosive_temple", "2", "1"],
+        ["cherry_island", "2", "1"],
+        ["mansion", "4", "3"],
+        ["fortress_portal", "1", "4"]
+      ]
+    }
+  }
+}

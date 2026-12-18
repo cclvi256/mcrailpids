@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "mcrailpids-test",
+  "version": "1.0.0",
+  "mixins": ["mcrailpids-test.mixins.json"],
+  "entrypoints": {
+    "fabric-gametest": ["cc.cclvi.mcrailpids.CrossingTest"]
+  }
+}

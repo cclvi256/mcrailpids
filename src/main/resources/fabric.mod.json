@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "mcrailpids",
+  "version": "${version}",
+  "name": "MCRailPIDS",
+  "license": "GPL-3.0-only",
+  "environment": "server",
+  "mixins": ["mcrailpids.mixins.json"],
+  "entrypoints": {
+    "main": [
+      { "adapter": "kotlin", "value": "cc.cclvi.mcrailpids.RailPids" }
+    ]
+  },
+  "depends": {
+    "minecraft": "26.3",
+    "java": ">=25",
+    "fabricloader": ">=0.20.1",
+    "fabric-api": "*",
+    "fabric-language-kotlin": ">=1.14.4"
+  }
+}
