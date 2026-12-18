@@ -10,7 +10,7 @@ data class Key(val station: String, val platform: String, val role: Role) {
     override fun toString() = "$station $role$platform"
 }
 
-data class Line(val id: String, val short: String, val name: String)
+data class Line(val id: String, val short: String, val name: String, val colour: Int = 0x536378)
 data class Stop(val id: String, val name: String, val platform: String) {
     fun key(role: Role) = Key(id, platform, role)
 }
@@ -67,11 +67,17 @@ private data class Definition(val line: Line, val rows: List<List<String>>)
 
 private fun JsonReader.definition(id: String): Definition {
     var short: String? = null
+    var colour = 0x536378
     var name: String? = null
     var rows = emptyList<List<String>>()
     fields {
         when (it) {
             "short" -> short = label()
+            "colour" -> {
+                val hex = label()
+                require(hex.matches(Regex("#[0-9a-fA-F]{6}"))) { "Invalid colour at $path" }
+                colour = hex.drop(1).toInt(16)
+            }
             "name" -> name = label()
             "stops" -> rows = array { array { label() }.also { require(it.size == 3) { "Invalid row at $path" } } }
             else -> error("Unknown field $path")
@@ -80,7 +86,7 @@ private fun JsonReader.definition(id: String): Definition {
     require(rows.size >= 2) { "Line $id needs at least two stops" }
     require(rows.distinctBy { it.first() }.size == rows.size) { "Repeated station on line $id" }
     return Definition(Line(id, requireNotNull(short) { "Missing short on $id" },
-        requireNotNull(name) { "Missing name on $id" }), rows)
+        requireNotNull(name) { "Missing name on $id" }, colour), rows)
 }
 
 fun compileNetwork(text: String): Network = parse(text) {
