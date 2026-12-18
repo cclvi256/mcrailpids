@@ -11,6 +11,13 @@ class NetworkTest {
     @Test fun lineColours() {
         fun colour(json: String) = compileNetwork(json).calls.getValue(redstone).route.line.colour
         assertEquals(0x5EB6E4, colour(sample))
+        val american = sample.replace("colour", "color")
+        assertEquals(colour(sample), colour(american))
+        assertFails { colour(american.replace("#5EB6E4", "blue")) }
+        for (key in listOf("colour", "color")) {
+            val other = if (key == "colour") "color" else "colour"
+            assertFails { colour(sample.replace("\"colour\":", "\"$key\": \"#123456\", \"$other\":")) }
+        }
         assertEquals(0x536378, colour(sample.replace("\"colour\": \"#5EB6E4\",", "")))
         assertEquals(0x00abcd, colour(sample.replace("#5EB6E4", "#00abcd")))
         for (bad in listOf("123456", "#fff", "#00000000", "#12345g")) {

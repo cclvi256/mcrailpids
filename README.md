@@ -22,6 +22,9 @@ The first start creates `<world>/mcrailpids/network.json` from the
 [bundled Line 7 network](src/main/resources/line-7.json). The server writes
 `markers.json` in the same directory on the first edit. Back up both files
 with the world. Edit the network file and use commands to manage markers.
+Each line may specify either `"colour": "#5EB6E4"` or `"color": "#5EB6E4"`.
+Use six hexadecimal digits. Omission selects a neutral default. Using both
+keys on one line or supplying a malformed value rejects the reload.
 
 ## Mark a pilot journey
 
