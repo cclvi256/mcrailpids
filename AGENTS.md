@@ -20,6 +20,9 @@
 
 ## Design documents
 
+- Keep local Q&A and reading notes in the topic's ignored `drafts/`
+  directory. Never stage them. Use PR comments for actionable review
+  findings. Keep versioned design proposals in the topic directory itself.
 - Create each new topic under `docs/YYYY-MM/NN-short-name/`. Use the year
   and month when the topic starts, the next available two-digit sequence
   within that month (starting at `01`), and a lowercase hyphenated name.

@@ -4,3 +4,6 @@ build/
 run/
 .idea/
 *.iml
+
+# Local review notes and Q&A
+/docs/**/drafts/
