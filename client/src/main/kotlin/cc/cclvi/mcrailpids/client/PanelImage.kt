@@ -12,7 +12,8 @@ import java.awt.image.BufferedImage
 import java.io.ByteArrayOutputStream
 import javax.imageio.ImageIO
 import kotlin.math.min
-import kotlin.math.roundToInt
+import kotlin.math.ceil
+import kotlin.math.sqrt
 
 internal data class ImageSpec(val panel: Panel, val width: Int, val height: Int, val narrow: Boolean)
 internal data class Arrows(val left: Int, val right: Int, val top: Int, val width: Int, val height: Int)
@@ -166,21 +167,23 @@ private class ImagePainter(private val g: Graphics2D, private val spec: ImageSpe
 
         val left = start + radius + 2
         val rightEdge = end - featuredRadius - 2
-        val arrow = min(thickness * .86, (rightEdge - left) / 6.0)
+        // The complete hexagons touch tip to tip. Omit their trailing
+        // triangles, leaving a notch half a side deep in each chevron.
+        val side = min(thickness / sqrt(3.0), (rightEdge - left) / 6.0)
         val middle = h + thickness / 2.0
         g.color = Color(GOLD)
         repeat(3) { i ->
-            val x = i * 2 * arrow
+            val x = i * 2 * side
             val path = Path2D.Double()
             path.moveTo(x, h.toDouble())
-            path.lineTo(x + arrow * 2 / 3, h.toDouble())
-            path.lineTo(x + arrow, middle)
-            path.lineTo(x + arrow * 2 / 3, h + thickness.toDouble())
+            path.lineTo(x + side, h.toDouble())
+            path.lineTo(x + 1.5 * side, middle)
+            path.lineTo(x + side, h + thickness.toDouble())
             path.lineTo(x, h + thickness.toDouble())
-            path.lineTo(x + arrow / 3, middle)
+            path.lineTo(x + side / 2, middle)
             path.closePath()
             g.fill(path)
         }
-        return Arrows(left, rightEdge, band, (5 * arrow).roundToInt(), thickness)
+        return Arrows(left, rightEdge, band, ceil(5.5 * side).toInt(), thickness)
     }
 }

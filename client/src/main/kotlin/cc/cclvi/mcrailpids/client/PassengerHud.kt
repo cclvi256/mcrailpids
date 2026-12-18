@@ -199,16 +199,18 @@ private class Canvas(
 
     // A regular hexagon with its left triangle cut back to the centre.
     private fun arrows(left: Int, right: Int, y: Int, half: Int, now: Long?) {
-        val side = min((2 * half / sqrt(3.0)).roundToInt(), (right - left) / 8)
+        val side = min((2 * half / sqrt(3.0)).roundToInt(), (right - left) / 6)
         val arrowWidth = side + side / 2
-        val padding = min(arrowWidth, (right - left - 5 * arrowWidth) / 4)
-        val travel = right - left - 5 * arrowWidth - 2 * padding
+        val pitch = 2 * side
+        val groupWidth = 2 * pitch + arrowWidth
+        val padding = min(arrowWidth, (right - left - groupWidth) / 4)
+        val travel = right - left - groupWidth - 2 * padding
         val phase = if (now == null) 0.5 else (now % 1_500_000_000L) / 1_500_000_000.0
         val start = left + padding + (travel * phase).roundToInt()
         repeat(3) { index ->
             for (dy in -half..half) {
                 val offset = ((half - abs(dy)) * (side / 2).toFloat() / half).roundToInt()
-                box(start + index * 2 * arrowWidth + offset, y + dy, side, 1, GOLD)
+                box(start + index * pitch + offset, y + dy, side, 1, GOLD)
             }
         }
     }
