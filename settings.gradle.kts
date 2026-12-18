@@ -6,3 +6,4 @@ pluginManagement {
     }
 }
 rootProject.name = "mcrailpids"
+include("client")

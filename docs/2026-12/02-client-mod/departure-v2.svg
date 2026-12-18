@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="360" viewBox="0 0 1920 360"
+     font-family="Noto Sans, sans-serif" fill="#142237" text-anchor="middle" role="img" aria-labelledby="title desc">
+  <title id="title">Line 7 to Fortress Portal · departing Redstone Hi-Tech Park</title>
+  <desc id="desc">The arrows point to Zombified Piglin Farm, the next station. Central Railway Station and Diamond Plain follow.</desc>
+  <rect width="1920" height="360" fill="white"/>
+  <rect width="1920" height="88" fill="#142237"/>
+  <rect width="540" height="88" fill="#5EB6E4"/>
+  <path d="M540 88V360" stroke="#D3DAE3" stroke-width="3"/>
+  <g font-size="43" font-weight="700">
+    <text x="270" y="59">Line 7</text>
+    <text x="1230" y="59" fill="white">Terminus: Fortress Portal</text>
+  </g>
+  <g text-anchor="start">
+    <text x="36" y="159" font-size="30" fill="#536378">Next Station</text>
+    <text x="36" y="226" font-size="54" font-weight="700">Zombified<tspan x="36" dy="62">Piglin Farm</tspan></text>
+  </g>
+  <g id="route">
+    <path d="M694 184H962" stroke="#A0AAB6" stroke-width="24" stroke-dasharray="18 10"/>
+    <path d="M962 184H1766" stroke="#5EB6E4" stroke-width="24"/>
+    <path d="M1230 184H1766" stroke="white" stroke-width="6"/>
+    <g id="direction" fill="#142237">
+      <path d="M1000 176h8l8 8-8 8h-8l8-8z M1042 176h8l8 8-8 8h-8l8-8z
+               M1084 176h8l8 8-8 8h-8l8-8z M1126 176h8l8 8-8 8h-8l8-8z M1168 176h8l8 8-8 8h-8l8-8z"/>
+    </g>
+    <g fill="white" stroke-width="8">
+      <circle cx="694" cy="184" r="16" stroke="#A0AAB6"/>
+      <circle cx="962" cy="184" r="16" stroke="#A0AAB6"/>
+      <circle cx="1230" cy="184" r="25" stroke="#142237" fill="#5EB6E4"/>
+      <circle cx="1498" cy="184" r="16" stroke="#5EB6E4"/>
+      <circle cx="1766" cy="184" r="16" stroke="#5EB6E4"/>
+    </g>
+    <g font-size="29" font-weight="500">
+      <text x="694" y="259" fill="#647284">Paper<tspan x="694" dy="36">Factory</tspan></text>
+      <text x="962" y="259" fill="#647284">Redstone<tspan x="962" dy="36">Hi-Tech Park</tspan></text>
+      <text x="1230" y="259" font-weight="700">Zombified<tspan x="1230" dy="36">Piglin Farm</tspan></text>
+      <text x="1498" y="259">Central<tspan x="1498" dy="36">Railway Station</tspan></text>
+      <text x="1766" y="259">Diamond<tspan x="1766" dy="36">Plain</tspan></text>
+    </g>
+  </g>
+</svg>

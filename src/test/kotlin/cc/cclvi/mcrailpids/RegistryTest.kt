@@ -31,7 +31,7 @@ class RegistryTest {
         registry.mark(marker)
         val old = registry.network
         val path = dir.resolve("network.json")
-        for (bad in listOf("{", sample.replace("\"3\", \"2\"", "\"8\", \"2\""))) {
+        for (bad in listOf("{", sample.replace("#5EB6E4", "#oops"), sample.replace("\"3\", \"2\"", "\"8\", \"2\""))) {
             path.writeText(bad)
             assertFails { registry.reload() }
             assertSame(old, registry.network)
