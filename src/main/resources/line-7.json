@@ -16,7 +16,7 @@
     "7": {
       "short": "7",
       "name": "Line 7",
-      "colour": "#5EB6E4",
+      "colour": "#53B7E8",
       "stops": [
         ["iron_town", "1", "2"],
         ["paper_factory", "1", "2"],
