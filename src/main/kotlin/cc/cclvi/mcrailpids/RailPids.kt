@@ -4,7 +4,6 @@ import net.fabricmc.api.ModInitializer
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents
 import net.minecraft.core.BlockPos
 import net.minecraft.server.MinecraftServer
 import net.minecraft.world.level.storage.LevelResource
@@ -31,7 +30,7 @@ object RailPids : ModInitializer {
             }
         }
         ServerTickEvents.END_SERVER_TICK.register { Riders.prune() }
-        ServerPlayConnectionEvents.DISCONNECT.register { handler, _ -> Riders.leave(handler.player) }
+        Delivery.register()
         ServerLifecycleEvents.SERVER_STOPPED.register {
             Riders.stop()
             active = null

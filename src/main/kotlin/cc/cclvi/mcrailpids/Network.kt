@@ -10,7 +10,9 @@ data class Key(val station: String, val platform: String, val role: Role) {
     override fun toString() = "$station $role$platform"
 }
 
-data class Line(val id: String, val short: String, val name: String)
+private const val DEFAULT_COLOUR = 0x536378
+
+data class Line(val id: String, val short: String, val name: String, val colour: Int = DEFAULT_COLOUR)
 data class Stop(val id: String, val name: String, val platform: String) {
     fun key(role: Role) = Key(id, platform, role)
 }
@@ -67,11 +69,18 @@ private data class Definition(val line: Line, val rows: List<List<String>>)
 
 private fun JsonReader.definition(id: String): Definition {
     var short: String? = null
+    var colour: Int? = null
     var name: String? = null
     var rows = emptyList<List<String>>()
     fields {
         when (it) {
             "short" -> short = label()
+            "colour", "color" -> {
+                require(colour == null) { "Specify only one of colour and color on $id" }
+                val hex = label()
+                require(hex.matches(Regex("#[0-9a-fA-F]{6}"))) { "Invalid colour at $path" }
+                colour = hex.drop(1).toInt(16)
+            }
             "name" -> name = label()
             "stops" -> rows = array { array { label() }.also { require(it.size == 3) { "Invalid row at $path" } } }
             else -> error("Unknown field $path")
@@ -80,7 +89,7 @@ private fun JsonReader.definition(id: String): Definition {
     require(rows.size >= 2) { "Line $id needs at least two stops" }
     require(rows.distinctBy { it.first() }.size == rows.size) { "Repeated station on line $id" }
     return Definition(Line(id, requireNotNull(short) { "Missing short on $id" },
-        requireNotNull(name) { "Missing name on $id" }), rows)
+        requireNotNull(name) { "Missing name on $id" }, colour ?: DEFAULT_COLOUR), rows)
 }
 
 fun compileNetwork(text: String): Network = parse(text) {

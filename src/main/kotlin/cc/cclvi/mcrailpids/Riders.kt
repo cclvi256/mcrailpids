@@ -28,7 +28,9 @@ object Riders {
 
     @JvmStatic
     fun leave(player: ServerPlayer) {
-        rides.remove(player)?.clearBar(player)
+        val ride = rides.remove(player) ?: return
+        ride.clearBar(player)
+        Delivery[player.connection]?.clear()
     }
 
     fun prune() {
@@ -43,10 +45,37 @@ object Riders {
     }
 
     fun automatic(player: ServerPlayer, enabled: Boolean) {
-        if (enabled) muted.remove(player.uuid) else {
-            muted.add(player.uuid)
-            rides[player]?.clearBar(player)
+        val changed = if (enabled) muted.remove(player.uuid) else muted.add(player.uuid)
+        if (changed) refresh(player)
+    }
+
+    fun refresh(player: ServerPlayer) {
+        val ride = rides[player] ?: return
+        if (!ride.valid(player)) return leave(player)
+        ride.journey.snapshot?.let { deliver(player, ride, it) }
+    }
+
+    private fun deliver(player: ServerPlayer, ride: Ride, update: Snapshot) {
+        val companion = Delivery[player.connection]
+        when (pathway(player.uuid in muted, companion?.mode)) {
+            Pathway.SILENT -> {
+                ride.clearBar(player)
+                companion?.clear()
+                return
+            }
+            Pathway.PANEL -> {
+                val panel = update.panelOrNull()
+                if (panel != null) {
+                    ride.clearBar(player)
+                    companion!!.show(panel)
+                    return
+                }
+                companion!!.clear()
+            }
+            Pathway.BAR -> Unit
         }
+        player.sendOverlayMessage(Component.literal(update.actionBar()))
+        ride.announcedAt = player.tickCount
     }
 
     fun snapshot(player: ServerPlayer): Snapshot? =
@@ -56,9 +85,6 @@ object Riders {
         if (rides[player]?.valid(player) == false) leave(player)
         val ride = rides.getOrPut(player) { Ride(cart) }
         val update = ride.journey.cross(network, key) ?: return
-        if (player.uuid !in muted) {
-            player.sendOverlayMessage(Component.literal(update.actionBar()))
-            ride.announcedAt = player.tickCount
-        }
+        deliver(player, ride, update)
     }
 }

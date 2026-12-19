@@ -5,5 +5,8 @@ run/
 .idea/
 *.iml
 
+# Eclipse JDT / VS Code Java
+bin/
+
 # Local review notes and Q&A
 /docs/**/drafts/
